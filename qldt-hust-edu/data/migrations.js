@@ -31,5 +31,16 @@ module.exports = [
         term.courses.push({ id: newId('c'), code, name, credits, ckWeight: 0.7, scores: [] });
       });
     }
+  },
+  {
+    id: '2026-12-01-ten-ch4800-ch4801',
+    run(db) {
+      // Người dùng cho biết tên và số tín chỉ; chỉ sửa những môn còn để trống tên
+      const info = { CH4800: ['Hóa keo', 2], CH4801: ['Kỹ thuật xúc tác', 2] };
+      db.terms.forEach(term => term.courses.forEach(c => {
+        if (!info[c.code] || c.name) return;
+        [c.name, c.credits] = info[c.code];
+      }));
+    }
   }
 ];
