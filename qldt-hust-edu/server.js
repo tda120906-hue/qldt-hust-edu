@@ -12,7 +12,7 @@ const SECRET = process.env.SESSION_SECRET || 'qldt-demo-secret';
 const MONGODB_URI = process.env.MONGODB_URI;
 
 // Các mục admin được phép thêm / sửa / xoá
-const COLLECTIONS = ['terms', 'timetable', 'projects', 'forms', 'scholarships', 'surveys'];
+const COLLECTIONS = ['terms', 'projects', 'forms', 'scholarships', 'surveys'];
 
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
