@@ -352,7 +352,7 @@
 
     .custom-table { width: 100%; border-collapse: collapse; background: #fff; }
     .custom-table th, .custom-table td { border: 1px solid #e0e0e0; padding: 12px; text-align: left; font-size: 13px; }
-    .custom-table th { background: #e1f5fe; color: #0277bd; font-weight: bold; }
+    .custom-table th { background: #e3eefd; color: #222; font-weight: 600; }
     
     .custom-table tbody tr:hover { background-color: #f1f8ff; }
     
@@ -397,10 +397,10 @@
     .hidden { display: none !important; }
 
     /* 3. BẢNG ĐIỂM: MỘT BẢNG DÀI, MỖI HỌC KỲ LÀ MỘT DÒNG TIÊU ĐỀ */
-    .custom-table tr.term-row td { background: #b3e5fc; color: #0277bd; padding: 10px 12px; }
+    .custom-table tr.term-row td { background: #b8d3fb; color: #0d47a1; padding: 14px 12px; }
     .custom-table tbody tr.term-row:hover { background: none; }
     .term-row-inner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .term-row .term-meta { font-weight: 500; color: #01579b; font-size: 12px; margin-left: auto; }
+    .custom-table td.credit-cell { color: #1a73e8; }
     .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .custom-table { min-width: 640px; }
     .stats-bar { flex-wrap: wrap; }
@@ -567,10 +567,6 @@
       <div id="tab-breadcrumb" class="breadcrumb">Trang chủ / Học tập / <span>Bảng điểm cá nhân</span></div>
 
       <div id="tab-hoctap" class="tab-content">
-        <div class="sub-tabs">
-          <div class="sub-tab active" data-sub="bangdiem" onclick="switchSubTab('bangdiem')">Bảng điểm cá nhân</div>
-        </div>
-
         <div id="sub-bangdiem">
           <div class="title-header">Bảng điểm chi tiết: <span id="student-title"></span></div>
           <div class="stats-bar" id="stats-bar"></div>

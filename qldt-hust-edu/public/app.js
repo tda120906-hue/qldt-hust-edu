@@ -9,7 +9,6 @@ const TAB_NAMES = {
   hoctap: 'Học tập', doan: 'Đồ án', bieumau: 'Biểu mẫu', hocbong: 'Học bổng', hoctichhop: 'Học tích hợp',
   nckh: 'NCKH', traodoi: 'CT Trao đổi', hotro: 'Hỗ trợ', khaosat: 'Khảo sát'
 };
-const SUB_TAB_NAMES = { bangdiem: 'Bảng điểm cá nhân' };
 
 // Thang điểm chữ của HUST: điểm học phần (hệ 10) → điểm chữ → điểm hệ 4
 const GRADE_SCALE = [
@@ -165,16 +164,10 @@ function switchTab(tabName) {
   document.querySelectorAll('.nav-item').forEach(i => i.classList.toggle('active', i.dataset.tab === tabName));
   document.getElementById('tab-' + tabName).classList.remove('hidden');
   if (tabName === 'hoctap') {
-    switchSubTab(document.querySelector('.sub-tab.active').dataset.sub);
+    setBreadcrumb('Học tập', 'Bảng điểm cá nhân');
   } else {
     setBreadcrumb(TAB_NAMES[tabName]);
   }
-}
-
-function switchSubTab(sub) {
-  document.querySelectorAll('.sub-tab').forEach(t => t.classList.toggle('active', t.dataset.sub === sub));
-  Object.keys(SUB_TAB_NAMES).forEach(key => document.getElementById('sub-' + key).classList.toggle('hidden', key !== sub));
-  setBreadcrumb('Học tập', SUB_TAB_NAMES[sub]);
 }
 
 function setBreadcrumb(tab, page) {
@@ -292,13 +285,9 @@ function renderGrades() {
   // Một bảng dài duy nhất, đánh số liên tục; mỗi học kỳ là một dòng tiêu đề trong bảng
   let index = 0;
   const body = terms.map(term => {
-    const stats = termStats(term);
     const header = `<tr class="term-row">
       <td colspan="6">
-        <div class="term-row-inner">
-          <b>${esc(term.name)}</b>
-          <span class="term-meta">TC: ${stats.passed}/${stats.registered} · GPA kỳ: ${fmt(stats.gpa)}</span>
-        </div>
+        <div class="term-row-inner"><b>${esc(term.name)}</b></div>
         <div class="admin-actions admin-only" style="margin-top: 6px;">
           <button class="btn-mini" onclick="addCourse('${term.id}')">+ Thêm môn</button>
           <button class="btn-mini" onclick="editTerm('${term.id}')">Đổi tên kỳ</button>
@@ -317,7 +306,7 @@ function renderGrades() {
         <td>${index}</td>
         <td><span class="interactive-text" onclick="showCourse('${term.id}','${c.id}')">${esc(c.code)}</span></td>
         <td><span class="interactive-text" onclick="showCourse('${term.id}','${c.id}')">${esc(c.name)}</span></td>
-        <td style="text-align:center;">${c.credits}</td>
+        <td class="credit-cell">${c.credits}</td>
         <td>${scoreText}</td>
         <td style="text-align:center;">${r.total ?? ''}</td>
         <td class="admin-only"><div class="admin-actions">
