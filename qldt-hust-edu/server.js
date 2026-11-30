@@ -155,6 +155,20 @@ app.use((err, req, res, next) => {
   res.status(500).json({ success: false, message: 'Lỗi máy chủ, vui lòng thử lại' });
 });
 
+async function runMigrations() {
+  const db = await loadDb();
+  const applied = db.appliedMigrations || [];
+  const pending = require('./data/migrations').filter(m => !applied.includes(m.id));
+  if (!pending.length) return;
+  pending.forEach(m => {
+    m.run(db);
+    applied.push(m.id);
+    console.log(`Đã chạy cập nhật dữ liệu: ${m.id}`);
+  });
+  db.appliedMigrations = applied;
+  await saveDb(db);
+}
+
 async function start() {
   if (MONGODB_URI) {
     await connectMongo();
@@ -162,6 +176,7 @@ async function start() {
   } else {
     console.log('Chưa có MONGODB_URI, đang lưu dữ liệu vào data/db.json');
   }
+  await runMigrations();
   app.listen(PORT, () => {
     console.log(`Server đang chạy tại: http://localhost:${PORT}`);
   });
