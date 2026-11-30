@@ -325,13 +325,13 @@ function renderGrades() {
     const rows = term.courses.map(c => {
       const r = courseResult(c);
       index += 1;
-      const scoreText = c.scores.map(s => `• ${esc(s.label)}: ${esc(s.value)}${s.note ? ` (${esc(s.note)})` : ''}`).join('<br>');
+      const scoreText = scoreList(c.scores);
       return `<tr>
         <td>${index}</td>
         <td><span class="interactive-text" onclick="showCourse('${term.id}','${c.id}')">${esc(c.code)}</span></td>
         <td><span class="interactive-text" onclick="showCourse('${term.id}','${c.id}')">${esc(c.name)}</span></td>
         <td style="text-align:center;">${c.credits}</td>
-        <td class="detail-red">${scoreText}</td>
+        <td>${scoreText}</td>
         <td style="text-align:center;">${r.total ?? ''}</td>
         <td class="admin-only"><div class="admin-actions">
           <button class="btn-mini" onclick="editCourse('${term.id}','${c.id}')">Sửa</button>
@@ -516,7 +516,7 @@ function showForm(title, fields, values, onSave) {
     const v = values[f.key] ?? '';
     let input;
     if (f.type === 'select') {
-      input = `<select id="f-${f.key}">${f.options.map(o => `<option value="${esc(o)}"${o === v ? ' selected' : ''}>${esc(o || '(tự tính)')}</option>`).join('')}</select>`;
+      input = `<select id="f-${f.key}">${f.options.map(o => `<option value="${esc(o)}"${o === v ? ' selected' : ''}>${esc(o || f.emptyLabel || '')}</option>`).join('')}</select>`;
     } else if (f.type === 'textarea') {
       input = `<textarea id="f-${f.key}" placeholder="${esc(f.placeholder || '')}">${esc(v)}</textarea>`;
     } else {
@@ -593,31 +593,43 @@ async function deleteItem(name, id) {
 
 const TERM_FIELDS = [{ key: 'name', label: 'Tên học kỳ', required: true, placeholder: 'Học kỳ 1 - Năm học 2026-2027' }];
 
-const COURSE_FIELDS = [
-  { key: 'code', label: 'Mã học phần', placeholder: 'CH3061' },
-  { key: 'name', label: 'Tên học phần', required: true, placeholder: 'Hóa lý II' },
-  { key: 'credits', label: 'Số tín chỉ', type: 'number', hint: 'Nhập 0 cho học phần điều kiện (GDTC, GDQP)' },
-  { key: 'ckWeight', label: 'Trọng số điểm cuối kỳ', type: 'number', hint: 'Ví dụ 0.7 nghĩa là QT 30%, CK 70%' },
-  {
-    key: 'scores', label: 'Điểm thành phần (mỗi dòng một điểm)', type: 'textarea',
-    placeholder: 'QT: 7 (Đã gửi Ban ĐT)\nCK: 6.5 (Đã gửi Ban ĐT)\nTN/TH: 8',
-    hint: 'Dạng "Tên: điểm (ghi chú)". Có thể để trống cả ô nếu môn chưa có điểm.'
-  }
-];
+// 3 trạng thái cho mỗi môn; '' là "Không hiện gì" (chỉ hiện điểm, không có ngoặc)
+const SCORE_STATUSES = ['Chưa gửi Ban ĐT', 'Đã gửi Ban ĐT', ''];
+const DEFAULT_STATUS = 'Đã gửi Ban ĐT';
 
-function scoresToText(scores) {
-  return scores.map(s => `${s.label}: ${s.value}${s.note ? ` (${s.note})` : ''}`).join('\n');
+// Dữ liệu cũ có thể ghi "Đã có điểm, chưa gửi Ban ĐT" → quy về 1 trong 3 trạng thái
+function normalizeStatus(note) {
+  if (!note) return '';
+  return /chưa gửi/i.test(note) ? 'Chưa gửi Ban ĐT' : 'Đã gửi Ban ĐT';
 }
 
-function textToScores(text) {
-  // Bỏ qua dòng trống và dòng chưa điền điểm như "QT:"
-  return text.split('\n').map(line => line.trim()).filter(line => line && !/^[^:]+:\s*$/.test(line)).map(line => {
-    const m = line.match(/^•?\s*([^:]+):\s*([\d.,]+)\s*(?:\((.*)\))?$/);
-    if (!m) throw new Error(`Không đọc được dòng điểm: "${line}"`);
-    const value = Number(m[2].replace(',', '.'));
-    if (value < 0 || value > 10) throw new Error(`Điểm phải từ 0 đến 10: "${line}"`);
-    return { label: m[1].trim().toUpperCase(), value, note: (m[3] || '').trim() };
+function courseFields() {
+  return [
+    { key: 'code', label: 'Mã học phần', placeholder: 'CH3061' },
+    { key: 'name', label: 'Tên học phần', required: true, placeholder: 'Hóa lý II' },
+    { key: 'credits', label: 'Số tín chỉ', type: 'number', hint: 'Nhập 0 cho học phần điều kiện (GDTC, GDQP)' },
+    { key: 'ckWeight', label: 'Trọng số điểm cuối kỳ', type: 'number', hint: 'Ví dụ 0.7 nghĩa là QT 30%, CK 70%' },
+    { key: 'qt', label: 'Điểm QT', type: 'number', hint: 'Để trống nếu chưa có điểm' },
+    { key: 'ck', label: 'Điểm CK', type: 'number', hint: 'Để trống nếu chưa có điểm' },
+    { key: 'tn', label: 'Điểm TN (thí nghiệm)', type: 'number', hint: 'Để trống nếu môn không có thí nghiệm' },
+    { key: 'status', label: 'Trạng thái điểm', type: 'select', options: SCORE_STATUSES, emptyLabel: 'Không hiện gì' }
+  ];
+}
+
+// Thứ tự hiển thị giống web trường: QT, CK rồi tới TN
+const SCORE_ORDER = ['QT', 'CK', 'TN'];
+
+function scoreKey(label) {
+  return label.startsWith('TN') ? 'TN' : label;
+}
+
+function scoreList(scores) {
+  if (!scores.length) return '';
+  const sorted = [...scores].sort((a, b) => {
+    const ia = SCORE_ORDER.indexOf(scoreKey(a.label)), ib = SCORE_ORDER.indexOf(scoreKey(b.label));
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
   });
+  return `<ul class="score-list">${sorted.map(s => `<li>${esc(scoreKey(s.label))}: <b>${esc(s.value)}${s.note ? ` (${esc(s.note)})` : ''}</b></li>`).join('')}</ul>`;
 }
 
 function findTerm(termId) {
@@ -659,13 +671,22 @@ async function deleteTerm(termId) {
 }
 
 function courseForm(title, term, course) {
+  const find = key => course?.scores.find(s => scoreKey(s.label) === key);
+  // Môn chưa có điểm thì mặc định "Đã gửi Ban ĐT"; môn đã có điểm thì giữ trạng thái đang có
+  const status = course?.scores.length ? normalizeStatus(find('QT')?.note || find('CK')?.note) : DEFAULT_STATUS;
   const values = course
-    ? { ...course, scores: scoresToText(course.scores) }
-    : { credits: 3, ckWeight: 0.7, scores: '' };
-  showForm(title, COURSE_FIELDS, values, async v => {
+    ? { ...course, qt: find('QT')?.value, ck: find('CK')?.value, tn: find('TN')?.value, status }
+    : { credits: 3, ckWeight: 0.7, status };
+  showForm(title, courseFields(), values, async v => {
+    const scores = [];
+    for (const [label, value, note] of [['QT', v.qt, v.status], ['CK', v.ck, v.status], ['TN', v.tn, '']]) {
+      if (value === null) continue;
+      if (value < 0 || value > 10) throw new Error(`Điểm ${label} phải từ 0 đến 10`);
+      scores.push({ label, value, note });
+    }
     const data = {
       code: v.code.toUpperCase(), name: v.name, credits: v.credits ?? 0,
-      ckWeight: v.ckWeight ?? 0.7, scores: textToScores(v.scores)
+      ckWeight: v.ckWeight ?? 0.7, scores
     };
     if (data.ckWeight < 0 || data.ckWeight > 1) throw new Error('Trọng số cuối kỳ phải từ 0 đến 1');
     if (course) Object.assign(course, data);
