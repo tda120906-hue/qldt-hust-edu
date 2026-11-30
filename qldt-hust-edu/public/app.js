@@ -9,7 +9,7 @@ const TAB_NAMES = {
   hoctap: 'Học tập', doan: 'Đồ án', bieumau: 'Biểu mẫu', hocbong: 'Học bổng', hoctichhop: 'Học tích hợp',
   nckh: 'NCKH', traodoi: 'CT Trao đổi', hotro: 'Hỗ trợ', khaosat: 'Khảo sát'
 };
-const SUB_TAB_NAMES = { bangdiem: 'Bảng điểm cá nhân', tkb: 'Thời khóa biểu' };
+const SUB_TAB_NAMES = { bangdiem: 'Bảng điểm cá nhân' };
 
 // Thang điểm chữ của HUST: điểm học phần (hệ 10) → điểm chữ → điểm hệ 4
 const GRADE_SCALE = [
@@ -26,18 +26,6 @@ const GRADE_SCALE = [
 
 // Cấu hình các mục admin được thêm / sửa / xoá
 const COLLECTIONS = {
-  timetable: {
-    label: 'lớp học',
-    fields: [
-      { key: 'day', label: 'Thứ', type: 'select', options: ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'] },
-      { key: 'time', label: 'Thời gian', placeholder: '06:45 - 09:10' },
-      { key: 'weeks', label: 'Tuần học', placeholder: '2-9,11-18' },
-      { key: 'room', label: 'Phòng học', placeholder: 'D9-301' },
-      { key: 'classId', label: 'Mã lớp', placeholder: '160123' },
-      { key: 'code', label: 'Mã học phần', placeholder: 'CH3061' },
-      { key: 'name', label: 'Tên học phần', required: true }
-    ]
-  },
   projects: {
     label: 'đồ án',
     fields: [
@@ -263,7 +251,6 @@ function fmt(num) {
 function renderAll() {
   renderProfile();
   renderGrades();
-  renderCollection('timetable');
   renderCollection('projects');
   renderCollection('forms');
   renderCollection('scholarships');
@@ -378,7 +365,6 @@ function table(headers, rows) {
 }
 
 const EMPTY_TEXT = {
-  timetable: 'Chưa có lịch học trong học kỳ này',
   projects: '📑 Không có dữ liệu đồ án trong học kỳ này',
   forms: 'Chưa có biểu mẫu nào',
   scholarships: 'Hiện không có học bổng nào',
@@ -398,14 +384,7 @@ function renderCollection(name) {
   }
 
   const ADMIN_COL = { label: 'THAO TÁC', admin: true };
-  if (name === 'timetable') {
-    const order = COLLECTIONS.timetable.fields[0].options;
-    const sorted = [...items].sort((a, b) => order.indexOf(a.day) - order.indexOf(b.day) || String(a.time).localeCompare(String(b.time)));
-    container.innerHTML = table(['THỨ', 'THỜI GIAN', 'TUẦN HỌC', 'PHÒNG', 'MÃ LỚP', 'MÃ HP', 'TÊN HỌC PHẦN', ADMIN_COL],
-      sorted.map(t => `<tr><td><b>${esc(t.day)}</b></td><td>${esc(t.time)}</td><td>${esc(t.weeks)}</td><td>${esc(t.room)}</td>
-        <td>${esc(t.classId)}</td><td><span class="interactive-text">${esc(t.code)}</span></td><td>${esc(t.name)}</td>
-        <td class="admin-only">${adminButtons(name, t.id)}</td></tr>`));
-  } else if (name === 'projects') {
+  if (name === 'projects') {
     container.innerHTML = table(['STT', 'TÊN ĐỀ TÀI', 'LOẠI', 'HỌC KỲ', 'GV HƯỚNG DẪN', 'TRẠNG THÁI', 'ĐIỂM', ADMIN_COL],
       items.map((p, i) => `<tr><td>${i + 1}</td><td><span class="interactive-text">${esc(p.name)}</span></td><td>${esc(p.type)}</td>
         <td>${esc(p.term)}</td><td>${esc(p.supervisor)}</td><td><span class="badge">${esc(p.status)}</span></td>
