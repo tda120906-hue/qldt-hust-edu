@@ -285,9 +285,13 @@ function renderGrades() {
   // Một bảng dài duy nhất, đánh số liên tục; mỗi học kỳ là một dòng tiêu đề trong bảng
   let index = 0;
   const body = terms.map(term => {
+    const stats = termStats(term);
     const header = `<tr class="term-row">
-      <td colspan="6">
-        <div class="term-row-inner"><b>${esc(term.name)}</b></div>
+      <td colspan="5">
+        <div class="term-row-inner">
+          <b>${esc(term.name)}</b>
+          <span class="term-meta">TC: ${stats.passed}/${stats.registered} · GPA kỳ: ${fmt(stats.gpa)}</span>
+        </div>
         <div class="admin-actions admin-only" style="margin-top: 6px;">
           <button class="btn-mini" onclick="addCourse('${term.id}')">+ Thêm môn</button>
           <button class="btn-mini" onclick="editTerm('${term.id}')">Đổi tên kỳ</button>
@@ -299,7 +303,6 @@ function renderGrades() {
       <td class="admin-only"></td>
     </tr>`;
     const rows = term.courses.map(c => {
-      const r = courseResult(c);
       index += 1;
       const scoreText = scoreList(c.scores);
       return `<tr>
@@ -308,7 +311,6 @@ function renderGrades() {
         <td><span class="interactive-text" onclick="showCourse('${term.id}','${c.id}')">${esc(c.name)}</span></td>
         <td class="credit-cell">${c.credits}</td>
         <td>${scoreText}</td>
-        <td style="text-align:center;">${r.total ?? ''}</td>
         <td class="admin-only"><div class="admin-actions">
           <button class="btn-mini" onclick="editCourse('${term.id}','${c.id}')">Sửa</button>
           <button class="btn-mini danger" onclick="deleteCourse('${term.id}','${c.id}')">Xoá</button>
@@ -328,7 +330,6 @@ function renderGrades() {
             <th style="width: 230px;">TÊN HỌC PHẦN</th>
             <th style="width: 70px; text-align: center;">SỐ TC</th>
             <th>ĐIỂM THÀNH PHẦN</th>
-            <th style="width: 80px; text-align: center;">ĐIỂM HP</th>
             <th class="admin-only" style="width: 110px;">THAO TÁC</th>
           </tr>
         </thead>
