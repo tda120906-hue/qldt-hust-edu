@@ -32,7 +32,6 @@
           "name": "Hóa lý II",
           "credits": 3,
           "ckWeight": 0.7,
-          "letter": "",
           "scores": [
             {
               "label": "QT",
@@ -52,7 +51,6 @@
           "name": "Hóa vô cơ",
           "credits": 3,
           "ckWeight": 0.7,
-          "letter": "",
           "scores": [
             {
               "label": "QT",
@@ -72,7 +70,6 @@
           "name": "Giải tích I",
           "credits": 3,
           "ckWeight": 0.7,
-          "letter": "",
           "scores": [
             {
               "label": "QT",
@@ -92,7 +89,6 @@
           "name": "Lý luận TDTT",
           "credits": 0,
           "ckWeight": 0.7,
-          "letter": "",
           "scores": [
             {
               "label": "CK",
@@ -113,7 +109,6 @@
           "name": "HÓA SINH ĐẠI CƯƠNG",
           "credits": 3,
           "ckWeight": 0.7,
-          "letter": "",
           "scores": [
             {
               "label": "QT",
@@ -133,7 +128,6 @@
           "name": "Hóa lý 1",
           "credits": 2,
           "ckWeight": 0.7,
-          "letter": "",
           "scores": [
             {
               "label": "QT",
@@ -153,7 +147,6 @@
           "name": "TN Hóa lý I",
           "credits": 1,
           "ckWeight": 0.7,
-          "letter": "",
           "scores": [
             {
               "label": "QT",
@@ -178,7 +171,6 @@
           "name": "Tin học đại cương",
           "credits": 4,
           "ckWeight": 0.7,
-          "letter": "",
           "scores": [
             {
               "label": "TN/TH",
@@ -203,7 +195,6 @@
           "name": "Vật lý đại cương II",
           "credits": 2,
           "ckWeight": 0.7,
-          "letter": "",
           "scores": [
             {
               "label": "QT",
@@ -223,7 +214,6 @@
           "name": "Kinh tế chính trị Mác - Lênin",
           "credits": 2,
           "ckWeight": 0.7,
-          "letter": "",
           "scores": [
             {
               "label": "QT",
@@ -249,7 +239,6 @@
           "name": "Hóa học II",
           "credits": 3,
           "ckWeight": 0.7,
-          "letter": "",
           "scores": [
             {
               "label": "QT",
@@ -269,7 +258,6 @@
           "name": "Pháp luật đại cương",
           "credits": 2,
           "ckWeight": 0.7,
-          "letter": "",
           "scores": [
             {
               "label": "QT",
@@ -289,7 +277,6 @@
           "name": "Giải tích II",
           "credits": 3,
           "ckWeight": 0.7,
-          "letter": "",
           "scores": [
             {
               "label": "QT",
@@ -309,7 +296,6 @@
           "name": "GIẢI TÍCH III",
           "credits": 3,
           "ckWeight": 0.7,
-          "letter": "",
           "scores": [
             {
               "label": "QT",
@@ -329,7 +315,6 @@
           "name": "Đường lối quốc phòng và an ninh của Đảng Cộng sản Việt Nam",
           "credits": 0,
           "ckWeight": 0.7,
-          "letter": "",
           "scores": [
             {
               "label": "QT",
@@ -349,7 +334,6 @@
           "name": "CÔNG TÁC QUỐC PHÒNG VÀ AN NINH",
           "credits": 0,
           "ckWeight": 0.7,
-          "letter": "",
           "scores": [
             {
               "label": "QT",
@@ -369,7 +353,6 @@
           "name": "Vật lý đại cương I",
           "credits": 2,
           "ckWeight": 0.7,
-          "letter": "",
           "scores": [
             {
               "label": "QT",
@@ -395,7 +378,6 @@
           "name": "Hóa học 1",
           "credits": 2,
           "ckWeight": 0.7,
-          "letter": "",
           "scores": [
             {
               "label": "QT",
@@ -415,7 +397,6 @@
           "name": "Nhập môn Kỹ thuật Hóa học",
           "credits": 3,
           "ckWeight": 0.7,
-          "letter": "",
           "scores": [
             {
               "label": "TN/TH",
@@ -440,7 +421,6 @@
           "name": "Quản trị học đại cương",
           "credits": 2,
           "ckWeight": 0.7,
-          "letter": "",
           "scores": [
             {
               "label": "QT",
@@ -460,7 +440,6 @@
           "name": "Giải tích I",
           "credits": 3,
           "ckWeight": 0.7,
-          "letter": "",
           "scores": [
             {
               "label": "QT",
@@ -480,7 +459,6 @@
           "name": "Đại số",
           "credits": 3,
           "ckWeight": 0.7,
-          "letter": "",
           "scores": [
             {
               "label": "QT",
@@ -500,7 +478,6 @@
           "name": "Quân sự chung",
           "credits": 0,
           "ckWeight": 0.7,
-          "letter": "",
           "scores": [
             {
               "label": "QT",
@@ -525,7 +502,6 @@
           "name": "Kỹ thuật chiến đấu bộ binh và chiến thuật",
           "credits": 0,
           "ckWeight": 0.7,
-          "letter": "",
           "scores": [
             {
               "label": "QT",
@@ -550,7 +526,6 @@
           "name": "Lý luận TDTT",
           "credits": 0,
           "ckWeight": 0.7,
-          "letter": "",
           "scores": [
             {
               "label": "CK",

@@ -23,7 +23,6 @@ const GRADE_SCALE = [
   { min: 4.0, letter: 'D', point: 1.0 },
   { min: 0, letter: 'F', point: 0 }
 ];
-const LETTERS = GRADE_SCALE.map(g => g.letter);
 
 // Cấu hình các mục admin được thêm / sửa / xoá
 const COLLECTIONS = {
@@ -216,10 +215,9 @@ function courseResult(course) {
     total = ck.value;
   }
 
-  let grade = null;
-  if (course.letter) grade = GRADE_SCALE.find(g => g.letter === course.letter);
-  else if (total !== null) grade = GRADE_SCALE.find(g => total >= g.min);
-  return { total, letter: grade?.letter || '', point: grade ? grade.point : null };
+  // Môn chưa có điểm thì không tính vào GPA/CPA
+  const grade = total === null ? null : GRADE_SCALE.find(g => total >= g.min);
+  return { total, point: grade ? grade.point : null };
 }
 
 // Học phần 0 tín chỉ (GDTC, GDQP) là học phần điều kiện, không tính vào GPA/CPA
@@ -244,8 +242,10 @@ function overallStats() {
   const best = {};
   state.data.terms.forEach(term => term.courses.forEach(c => {
     const item = { ...c, result: courseResult(c) };
-    const prev = best[c.code];
-    if (!prev || (item.result.point ?? -1) > (prev.result.point ?? -1)) best[c.code] = item;
+    // Môn không có mã thì coi mỗi lần nhập là một môn riêng
+    const key = c.code || c.id;
+    const prev = best[key];
+    if (!prev || (item.result.point ?? -1) > (prev.result.point ?? -1)) best[key] = item;
   }));
   const items = Object.values(best);
   return {
@@ -315,8 +315,7 @@ function renderGrades() {
         <td><span class="interactive-text" onclick="showCourse('${term.id}','${c.id}')">${esc(c.name)}</span></td>
         <td style="text-align:center;">${c.credits}</td>
         <td class="detail-red">${scoreText}</td>
-        <td style="text-align:center;">${r.total ?? '-'}</td>
-        <td class="grade-letter ${r.point > 0 ? 'grade-pass' : 'grade-fail'}">${r.letter || '-'}</td>
+        <td style="text-align:center;">${r.total ?? ''}</td>
         <td class="admin-only"><div class="admin-actions">
           <button class="btn-mini" onclick="editCourse('${term.id}','${c.id}')">Sửa</button>
           <button class="btn-mini danger" onclick="deleteCourse('${term.id}','${c.id}')">Xoá</button>
@@ -347,11 +346,10 @@ function renderGrades() {
               <th style="width: 70px; text-align: center;">SỐ TC</th>
               <th>ĐIỂM THÀNH PHẦN</th>
               <th style="width: 80px; text-align: center;">ĐIỂM HP</th>
-              <th style="width: 80px; text-align: center;">ĐIỂM CHỮ</th>
               <th class="admin-only" style="width: 110px;">THAO TÁC</th>
             </tr>
           </thead>
-          <tbody>${rows || '<tr><td colspan="8" style="text-align:center; color:#888;">Chưa có học phần</td></tr>'}</tbody>
+          <tbody>${rows || '<tr><td colspan="7" style="text-align:center; color:#888;">Chưa có học phần</td></tr>'}</tbody>
         </table>
       </div>
     </div>`;
@@ -444,7 +442,7 @@ function showCourse(termId, courseId) {
     ['Mã học phần', c.code], ['Tên học phần', c.name], ['Học kỳ', term.name], ['Số tín chỉ', c.credits],
     ['Trọng số cuối kỳ', c.scores.some(s => s.label === 'QT') ? (c.ckWeight ?? 0.7) : '-'],
     ...c.scores.map(s => [`Điểm ${s.label}`, `${s.value}${s.note ? ` (${s.note})` : ''}`]),
-    ['Điểm học phần', r.total ?? '-'], ['Điểm chữ', r.letter || '-'], ['Điểm hệ 4', r.point ?? '-'],
+    ['Điểm học phần', r.total ?? '-'], ['Điểm hệ 4', r.point ?? '-'],
     ['Ghi chú', c.credits === 0 ? 'Học phần điều kiện, không tính vào GPA/CPA' : '']
   ];
   openModal('Chi tiết học phần', `<table class="detail-table">${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`).join('')}</table>`,
@@ -595,15 +593,14 @@ async function deleteItem(name, id) {
 const TERM_FIELDS = [{ key: 'name', label: 'Tên học kỳ', required: true, placeholder: 'Học kỳ 1 - Năm học 2026-2027' }];
 
 const COURSE_FIELDS = [
-  { key: 'code', label: 'Mã học phần', required: true, placeholder: 'CH3061' },
+  { key: 'code', label: 'Mã học phần', placeholder: 'CH3061' },
   { key: 'name', label: 'Tên học phần', required: true, placeholder: 'Hóa lý II' },
   { key: 'credits', label: 'Số tín chỉ', type: 'number', hint: 'Nhập 0 cho học phần điều kiện (GDTC, GDQP)' },
   { key: 'ckWeight', label: 'Trọng số điểm cuối kỳ', type: 'number', hint: 'Ví dụ 0.7 nghĩa là QT 30%, CK 70%' },
-  { key: 'letter', label: 'Điểm chữ (để trống để tự tính)', type: 'select', options: ['', ...LETTERS] },
   {
     key: 'scores', label: 'Điểm thành phần (mỗi dòng một điểm)', type: 'textarea',
     placeholder: 'QT: 7 (Đã gửi Ban ĐT)\nCK: 6.5 (Đã gửi Ban ĐT)\nTN/TH: 8',
-    hint: 'Dạng "Tên: điểm (ghi chú)". Ghi chú trong ngoặc có thể bỏ trống.'
+    hint: 'Dạng "Tên: điểm (ghi chú)". Có thể để trống cả ô nếu môn chưa có điểm.'
   }
 ];
 
@@ -612,7 +609,8 @@ function scoresToText(scores) {
 }
 
 function textToScores(text) {
-  return text.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
+  // Bỏ qua dòng trống và dòng chưa điền điểm như "QT:"
+  return text.split('\n').map(line => line.trim()).filter(line => line && !/^[^:]+:\s*$/.test(line)).map(line => {
     const m = line.match(/^•?\s*([^:]+):\s*([\d.,]+)\s*(?:\((.*)\))?$/);
     if (!m) throw new Error(`Không đọc được dòng điểm: "${line}"`);
     const value = Number(m[2].replace(',', '.'));
@@ -662,11 +660,11 @@ async function deleteTerm(termId) {
 function courseForm(title, term, course) {
   const values = course
     ? { ...course, scores: scoresToText(course.scores) }
-    : { credits: 3, ckWeight: 0.7, letter: '', scores: 'QT: \nCK: ' };
+    : { credits: 3, ckWeight: 0.7, scores: '' };
   showForm(title, COURSE_FIELDS, values, async v => {
     const data = {
       code: v.code.toUpperCase(), name: v.name, credits: v.credits ?? 0,
-      ckWeight: v.ckWeight ?? 0.7, letter: v.letter, scores: textToScores(v.scores)
+      ckWeight: v.ckWeight ?? 0.7, scores: textToScores(v.scores)
     };
     if (data.ckWeight < 0 || data.ckWeight > 1) throw new Error('Trọng số cuối kỳ phải từ 0 đến 1');
     if (course) Object.assign(course, data);
