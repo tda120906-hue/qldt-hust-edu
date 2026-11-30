@@ -393,10 +393,11 @@
     .empty-state { background: #fff; border: 1px solid #ddd; padding: 40px; text-align: center; color: #888; font-size: 14px; border-radius: 12px; }
     .hidden { display: none !important; }
 
-    /* 3. BẢNG ĐIỂM: THU GỌN HỌC KỲ */
-    .term-title { cursor: pointer; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .term-title .term-meta { font-weight: 500; color: #01579b; font-size: 12px; margin-left: auto; }
-    .table-card-wrapper.collapsed .table-scroll { display: none; }
+    /* 3. BẢNG ĐIỂM: MỘT BẢNG DÀI, MỖI HỌC KỲ LÀ MỘT DÒNG TIÊU ĐỀ */
+    .custom-table tr.term-row td { background: #b3e5fc; color: #0277bd; padding: 10px 12px; }
+    .custom-table tbody tr.term-row:hover { background: none; }
+    .term-row-inner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .term-row .term-meta { font-weight: 500; color: #01579b; font-size: 12px; margin-left: auto; }
     .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .custom-table { min-width: 640px; }
     .stats-bar { flex-wrap: wrap; }

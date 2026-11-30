@@ -302,9 +302,26 @@ function renderGrades() {
     return;
   }
 
+  // Một bảng dài duy nhất, đánh số liên tục; mỗi học kỳ là một dòng tiêu đề trong bảng
   let index = 0;
-  document.getElementById('terms-container').innerHTML = terms.map(term => {
+  const body = terms.map(term => {
     const stats = termStats(term);
+    const header = `<tr class="term-row">
+      <td colspan="6">
+        <div class="term-row-inner">
+          <b>${esc(term.name)}</b>
+          <span class="term-meta">TC: ${stats.passed}/${stats.registered} · GPA kỳ: ${fmt(stats.gpa)}</span>
+        </div>
+        <div class="admin-actions admin-only" style="margin-top: 6px;">
+          <button class="btn-mini" onclick="addCourse('${term.id}')">+ Thêm môn</button>
+          <button class="btn-mini" onclick="editTerm('${term.id}')">Đổi tên kỳ</button>
+          <button class="btn-mini" onclick="moveTerm('${term.id}', -1)">↑ Lên</button>
+          <button class="btn-mini" onclick="moveTerm('${term.id}', 1)">↓ Xuống</button>
+          <button class="btn-mini danger" onclick="deleteTerm('${term.id}')">Xoá kỳ</button>
+        </div>
+      </td>
+      <td class="admin-only"></td>
+    </tr>`;
     const rows = term.courses.map(c => {
       const r = courseResult(c);
       index += 1;
@@ -322,45 +339,29 @@ function renderGrades() {
         </div></td>
       </tr>`;
     }).join('');
-
-    return `<div class="table-card-wrapper" id="term-${term.id}">
-      <div class="term-title" onclick="toggleTerm('${term.id}')">
-        <span>${esc(term.name)}</span>
-        <span class="term-meta">TC: ${stats.passed}/${stats.registered} · GPA kỳ: ${fmt(stats.gpa)}</span>
-        <span class="term-arrow">▲</span>
-      </div>
-      <div class="admin-actions admin-only" style="padding: 10px 18px; border-bottom: 1px solid #e0e0e0;">
-        <button class="btn-mini" onclick="addCourse('${term.id}')">+ Thêm môn</button>
-        <button class="btn-mini" onclick="editTerm('${term.id}')">Đổi tên kỳ</button>
-        <button class="btn-mini" onclick="moveTerm('${term.id}', -1)">↑ Lên</button>
-        <button class="btn-mini" onclick="moveTerm('${term.id}', 1)">↓ Xuống</button>
-        <button class="btn-mini danger" onclick="deleteTerm('${term.id}')">Xoá kỳ</button>
-      </div>
-      <div class="table-scroll">
-        <table class="custom-table">
-          <thead>
-            <tr>
-              <th style="width: 40px;">#</th>
-              <th style="width: 110px;">MÃ HỌC PHẦN</th>
-              <th style="width: 230px;">TÊN HỌC PHẦN</th>
-              <th style="width: 70px; text-align: center;">SỐ TC</th>
-              <th>ĐIỂM THÀNH PHẦN</th>
-              <th style="width: 80px; text-align: center;">ĐIỂM HP</th>
-              <th class="admin-only" style="width: 110px;">THAO TÁC</th>
-            </tr>
-          </thead>
-          <tbody>${rows || '<tr><td colspan="7" style="text-align:center; color:#888;">Chưa có học phần</td></tr>'}</tbody>
-        </table>
-      </div>
-    </div>`;
+    return header + rows;
   }).join('');
+
+  document.getElementById('terms-container').innerHTML = `<div class="table-card-wrapper">
+    <div class="table-scroll">
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">#</th>
+            <th style="width: 110px;">MÃ HỌC PHẦN</th>
+            <th style="width: 230px;">TÊN HỌC PHẦN</th>
+            <th style="width: 70px; text-align: center;">SỐ TC</th>
+            <th>ĐIỂM THÀNH PHẦN</th>
+            <th style="width: 80px; text-align: center;">ĐIỂM HP</th>
+            <th class="admin-only" style="width: 110px;">THAO TÁC</th>
+          </tr>
+        </thead>
+        <tbody>${body}</tbody>
+      </table>
+    </div>
+  </div>`;
 }
 
-function toggleTerm(termId) {
-  const card = document.getElementById('term-' + termId);
-  card.classList.toggle('collapsed');
-  card.querySelector('.term-arrow').textContent = card.classList.contains('collapsed') ? '▼' : '▲';
-}
 
 function adminButtons(name, id) {
   return `<div class="admin-actions admin-only">
