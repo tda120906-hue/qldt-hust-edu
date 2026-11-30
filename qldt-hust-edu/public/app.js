@@ -285,13 +285,9 @@ function renderGrades() {
   // Một bảng dài duy nhất, đánh số liên tục; mỗi học kỳ là một dòng tiêu đề trong bảng
   let index = 0;
   const body = terms.map(term => {
-    const stats = termStats(term);
     const header = `<tr class="term-row">
       <td colspan="5">
-        <div class="term-row-inner">
-          <b>${esc(term.name)}</b>
-          <span class="term-meta">TC: ${stats.passed}/${stats.registered} · GPA kỳ: ${fmt(stats.gpa)}</span>
-        </div>
+        <div class="term-row-inner"><b>${esc(term.name)}</b></div>
         <div class="admin-actions admin-only" style="margin-top: 6px;">
           <button class="btn-mini" onclick="addCourse('${term.id}')">+ Thêm môn</button>
           <button class="btn-mini" onclick="editTerm('${term.id}')">Đổi tên kỳ</button>
