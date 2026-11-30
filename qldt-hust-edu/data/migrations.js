@@ -42,5 +42,14 @@ module.exports = [
         [c.name, c.credits] = info[c.code];
       }));
     }
+  },
+  {
+    id: '2026-12-01-trang-thai-da-gui-ban-dt',
+    run(db) {
+      // Người dùng yêu cầu: các môn đã có điểm đều để trạng thái "Đã gửi Ban ĐT" (điểm TN không ghi trạng thái)
+      db.terms.forEach(term => term.courses.forEach(c => c.scores.forEach(s => {
+        if (!s.label.startsWith('TN')) s.note = 'Đã gửi Ban ĐT';
+      })));
+    }
   }
 ];
